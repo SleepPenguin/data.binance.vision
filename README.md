@@ -1,4 +1,4 @@
-# data.binance.vision 下载工具
+# 最快的 data.binance.vision 下载工具
 
 用于批量抓取 Binance 公共数据站点 `https://data.binance.vision` 的 ZIP 文件。
 
