@@ -13,13 +13,25 @@ from typing import Dict
 
 # noinspection PyArgumentList
 def read_one_zip(filepath: Path, schema: Dict[str, type]) -> pd.DataFrame:
-    df = pd.read_csv(
-        filepath,
-        compression="zip",
-        header=0,
-        names=list(schema.keys()),
-        dtype=schema,
-    )
+    print(f'process {filepath}')
+    # The data is in a messy format, some are without header, some are with header.
+    try:
+        # 先尝试无表头读取
+        df = pd.read_csv(
+            filepath,
+            compression="zip",
+            header=None,
+            names=list(schema.keys()),
+            dtype=schema,
+        )
+    except:        
+        df = pd.read_csv(
+            filepath,
+            compression="zip",
+            header=0,
+            names=list(schema.keys()),
+            dtype=schema,
+        )
     df["source"] = filepath.name
     df["symbol"] = df["source"].str.partition("-")[0]
     return df
@@ -35,6 +47,9 @@ def convert_zip_data(data_root, pattern, schema, out_pqt):
     with ThreadPoolExecutor() as executor:
         for df in executor.map(read_one_zip, files, repeat(schema)):
             df_list.append(df)
+    # for file in files:  # debug
+        # df = read_one_zip(file, schema)
+        # df_list.append(df)
     df = pd.concat(df_list, ignore_index=True)
     print(df)
     print(df.info(show_counts=True))
