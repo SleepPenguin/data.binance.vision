@@ -1,7 +1,7 @@
 import asyncio
 from gen_url import gen_url, build_url_file_name
 from fetch_zip_file import fetch_zip_file
-
+import os
 
 async def main():
     patterns = [
@@ -14,8 +14,11 @@ async def main():
     ]
     symbol_glob = "*"
     for pattern in patterns:
-        await gen_url(pattern, symbol_glob)
         url_file_name = build_url_file_name(pattern, symbol_glob)
+        if os.path.exists(url_file_name):
+            print(f"{url_file_name} already exists")
+        else:
+            await gen_url(pattern, symbol_glob)
         await fetch_zip_file(url_file_name, 10)
 
 
